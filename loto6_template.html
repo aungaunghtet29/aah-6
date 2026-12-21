@@ -28,6 +28,7 @@ details{margin:14px 0;border:1px solid #e9ecef;border-radius:8px;padding:8px 12p
 .bar{display:flex;align-items:center;gap:6px;margin:3px 0}.bar span{width:130px}.bar i{display:block;height:12px;background:#4c6ef5;border-radius:2px}
 .cols{display:flex;gap:24px;flex-wrap:wrap}.cols>div{flex:1;min-width:260px}
 svg text{font-size:11px;fill:#555}
+#scatter,#sumchart,#nextchart{overflow-x:auto}
 @media(max-width:640px){
 body{font-size:14px}header{padding:12px}header h1{font-size:19px}
 header small{display:block;margin:2px 0}header #updbtn{margin:6px 0 0!important}
@@ -38,7 +39,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}
 .sets small{display:block;margin:4px 0 0}
 .bar span{width:80px;font-size:12px}.cols{gap:12px}.cols>div{min-width:0;flex-basis:100%}
 button,select,input{padding:8px 10px}.big{font-size:19px}
-details{padding:6px 8px}svg text{font-size:13px}
+details{padding:6px 8px}svg text{font-size:12px}svg{min-width:900px}
 }
 </style></head><body>
 <header><h1>Loto 6</h1><small id="meta"></small> <button id="updbtn" style="margin-left:10px">Update data</button> <small id="updmsg"></small></header>
@@ -109,17 +110,43 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const pct=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(p*a.length))];
 function slope(y){const n=y.length,xm=(n-1)/2,ym=mean(y);let nu=0,de=0;y.forEach((v,i)=>{nu+=(i-xm)*(v-ym);de+=(i-xm)**2});return nu/(de||1)}
 const gsig=n=>[1,11,21,31].map(lo=>n.filter(x=>x>=lo&&(lo==31?x<=43:x<=lo+9)).length).join(",");
-if(!["localhost","127.0.0.1"].includes(location.hostname)){$("updbtn").hidden=true}
+const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
+const GH={owner:location.hostname.split(".")[0],repo:location.pathname.split("/")[1]||"aah-6"};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gh(path,opt={}){const t=localStorage.getItem("loto6_gh");
+ const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/${path}`,{...opt,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+t}});
+ if(r.status==401||r.status==403||r.status==404){localStorage.removeItem("loto6_gh");throw new Error("Token rejected - click again to enter a new one")}
+ return r.status==204?null:r.json()}
 $("updbtn").onclick=async()=>{const b=$("updbtn"),m=$("updmsg");
- if(location.protocol=="file:"){m.textContent="Open via start_loto6.command to use this button";return}
- b.disabled=true;m.textContent="Updating...";
- try{const r=await(await fetch("/update",{method:"POST"})).json();m.textContent=r.log;if(r.ok)setTimeout(()=>location.reload(),1200)}
- catch(e){m.textContent="Server not running - start start_loto6.command"}
- b.disabled=false};
+ if(location.protocol=="file:"){m.textContent="Open via start_loto6.command or the live site to use this button";return}
+ b.disabled=true;
+ try{
+ if(LOCAL){m.textContent="Updating...";
+  const r=await(await fetch("/update",{method:"POST"})).json();m.textContent=r.log;if(r.ok)setTimeout(()=>location.reload(),1200);return}
+ if(!localStorage.getItem("loto6_gh")){
+  const t=prompt("One-time setup: paste a GitHub fine-grained token for repo "+GH.repo+" with 'Actions: Read and write'. It is stored only in this browser.");
+  if(!t)return;localStorage.setItem("loto6_gh",t.trim())}
+ const have=D.at(-1).draw,sha0=(await gh("commits/main")).sha;
+ m.textContent="Starting update...";
+ await gh("actions/workflows/update.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});
+ await sleep(4000);
+ for(let i=0;i<40;i++){const j=await gh("actions/runs?event=workflow_dispatch&per_page=1");const run=j.workflow_runs[0];
+  m.textContent="Fetching new draws... "+(run?run.status:"");
+  if(run&&run.status=="completed"){if(run.conclusion!="success")throw new Error("Update failed ("+run.conclusion+")");break}
+  await sleep(5000)}
+ if((await gh("commits/main")).sha==sha0){m.textContent="Already up to date (draw "+have+")";return}
+ for(let i=0;i<30;i++){m.textContent="Publishing site...";
+  const t=await(await fetch(location.pathname+"?cb="+Date.now(),{cache:"no-store"})).text();
+  const mm=t.match(/const DATA=\[\{"draw":(\d+)/);
+  if(mm&&+mm[1]>have){m.textContent="Updated to draw "+mm[1];setTimeout(()=>location.href=location.pathname+"?cb="+Date.now(),800);return}
+  await sleep(5000)}
+ m.textContent="Done - reload in a minute"
+ }catch(e){m.textContent=e.message.includes("fetch")?"Server not running - start start_loto6.command":e.message}
+ finally{b.disabled=false}};
 $("meta").textContent=`${D.length} draws · #${D[0].draw} (${D[0].date}) – #${D.at(-1).draw} (${D.at(-1).date})`;
 
-function lineChart(series,labels,{ymin,ymax,step,W=1050,H=380,colors}){
- const L=40,R=10,T=10,B=60,pw=W-L-R,ph=H-T-B,n=labels.length;
+function lineChart(series,labels,{ymin,ymax,step,W=1050,H=405,colors}){
+ const L=40,R=24,T=10,B=85,pw=W-L-R,ph=H-T-B,n=labels.length;
  const X=i=>L+(n==1?pw/2:i*pw/(n-1)),Y=v=>T+ph-(v-ymin)/(ymax-ymin)*ph;
  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
  for(let v=ymin;v<=ymax;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
@@ -157,7 +184,7 @@ function render(){
  $("scatter").innerHTML=lineChart(ser,labels,{ymin:1,ymax:43,step:2,colors:COL})+legend(names,COL);
  $("trend").innerHTML="<table><tr><th>Ball</th><th>Last</th><th>Avg</th><th>Slope / draw</th><th>Trend</th></tr>"+ser.map((y,b)=>{const s=slope(y),t=s>.15?["UP","up"]:s<-.15?["DOWN","down"]:["flat","flat"];return`<tr><td style="color:${COL[b]}"><b>Ball ${b+1}</b></td><td>${y.at(-1)}</td><td>${mean(y).toFixed(1)}</td><td>${s>=0?"+":""}${s.toFixed(2)}</td><td class="${t[1]}">${t[0]}</td></tr>`}).join("")+"</table>";
  const sums=rec.map(r=>r.numbers.reduce((a,b)=>a+b)),all=D.map(r=>r.numbers.reduce((a,b)=>a+b));
- $("sumchart").innerHTML=lineChart([sums],labels,{ymin:40,ymax:230,step:20,H:280,colors:["#4c6ef5"]})+
+ $("sumchart").innerHTML=lineChart([sums],labels,{ymin:40,ymax:230,step:20,H:305,colors:["#4c6ef5"]})+
   `<div style="text-align:center">Sum (line) · all-time mean ${mean(all).toFixed(1)}, 10–90% range ${pct(all,.1)}–${pct(all,.9)}</div>`;
  $("sumtxt").innerHTML=`Window mean sum <b>${mean(sums).toFixed(1)}</b> (avg number ${(mean(sums)/6).toFixed(1)}), slope ${slope(sums).toFixed(2)}/draw, last draw ${sums.at(-1)}.`;
  $("groups").innerHTML=bars(cnt(D.map(r=>gsig(r.numbers).replaceAll(","," / "))),D.length);
@@ -192,7 +219,7 @@ function predictNext(rnd){
  $("nextsets").innerHTML=sets.map((s,i)=>`<div>${i+1}. ${s.map(x=>`<span class="ball">${x}</span>`).join("")} sum ${s.reduce((a,b)=>a+b)}</div>`).join("")}
 
 function drawPred(P,labels){
- const W=1050,H=380,L=40,R=10,T=10,B=60,pw=W-L-R,ph=H-T-B,n=labels.length,ymin=1,ymax=43;
+ const W=1050,H=405,L=40,R=24,T=10,B=85,pw=W-L-R,ph=H-T-B,n=labels.length,ymin=1,ymax=43;
  const X=i=>L+i*pw/(n-1),Y=v=>T+ph-(v-ymin)/(ymax-ymin)*ph;
  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
  s+=`<rect x="${X(n-1)-pw/(n-1)/2}" y="${T}" width="${pw/(n-1)}" height="${ph}" fill="#fff3bf" opacity=".7"/>`;
