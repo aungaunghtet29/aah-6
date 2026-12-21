@@ -138,7 +138,7 @@ $("updbtn").onclick=async()=>{const b=$("updbtn"),m=$("updmsg");
  for(let i=0;i<30;i++){m.textContent="Publishing site...";
   const t=await(await fetch(location.pathname+"?cb="+Date.now(),{cache:"no-store"})).text();
   const mm=t.match(/const DATA=\[\{"draw":(\d+)/);
-  if(mm&&+mm[1]>have){m.textContent="Updated to draw "+mm[1];setTimeout(()=>location.href=location.pathname+"?cb="+Date.now(),800);return}
+  if(mm&&+mm[1]>have){m.textContent="Updated to draw "+mm[1];await fetch(location.pathname,{cache:"reload"});setTimeout(()=>location.reload(),600);return}
   await sleep(5000)}
  m.textContent="Done - reload in a minute"
  }catch(e){m.textContent=e.message.includes("fetch")?"Server not running - start start_loto6.command":e.message}
