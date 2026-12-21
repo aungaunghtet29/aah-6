@@ -1,0 +1,18 @@
+name: Update Loto 6 data
+on:
+  schedule:
+    - cron: "30 11 * * 1,4,5,2"   # after Mon/Thu draws (UTC), plus next-day retry
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 update_loto6.py && cp loto6.html index.html
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Update draws" && git push)

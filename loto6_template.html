@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Loto 6 Analysis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.5 -apple-system,"Segoe UI",sans-serif;margin:0;background:#f1f3f5;color:#212529}
+header{background:#1b2a49;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:22px}header small{opacity:.75}
+.tabs{display:flex;gap:4px;max-width:900px;margin:14px auto 0;padding:0 12px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:110px;padding:10px;border:0;border-radius:8px 8px 0 0;background:#dee2e6;font-size:15px;cursor:pointer}
+.tabs button.on{background:#fff;font-weight:700;color:#1b2a49}
+main{max-width:900px;margin:0 auto;padding:0 12px 30px}
+.tab{background:#fff;border-radius:0 0 10px 10px;padding:20px;box-shadow:0 1px 4px #0002}
+h2{margin:0 0 10px;font-size:18px}h3{margin:20px 0 8px;font-size:15px;color:#495057}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}
+.up{color:#0a8a3a;font-weight:600}.down{color:#c22;font-weight:600}.flat{color:#888}
+.ball{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;background:#1b2a49;color:#fff;text-align:center;margin:2px;font-weight:600}
+.hot .ball{background:#d9480f}.cold .ball{background:#1971c2}
+button,select,input{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #adb5bd;background:#fff}
+button{cursor:pointer}button.p{background:#1b2a49;color:#fff;border-color:#1b2a49}
+input[type=number]{padding:6px;text-align:center}
+.note{color:#868e96;font-size:13px;margin:6px 0}
+.sets>div{padding:8px 0;border-bottom:1px solid #f1f3f5}.sets .ball{width:42px;height:42px;line-height:42px;font-size:17px}
+.sets small{color:#868e96;margin-left:8px}
+.big{font-size:22px;font-weight:700;margin:0 0 4px}
+.sum{background:#f8f9fa;border-radius:8px;padding:10px 14px;margin:12px 0}
+details{margin:14px 0;border:1px solid #e9ecef;border-radius:8px;padding:8px 12px}summary{cursor:pointer;font-weight:600}
+.bar{display:flex;align-items:center;gap:6px;margin:3px 0}.bar span{width:130px}.bar i{display:block;height:12px;background:#4c6ef5;border-radius:2px}
+.cols{display:flex;gap:24px;flex-wrap:wrap}.cols>div{flex:1;min-width:260px}
+svg text{font-size:11px;fill:#555}
+</style></head><body>
+<header><h1>Loto 6</h1><small id="meta"></small> <button id="updbtn" style="margin-left:10px">Update data</button> <small id="updmsg"></small></header>
+<div class="tabs">
+<button data-tab="pred">Prediction</button><button data-tab="check">Check numbers</button>
+<button data-tab="charts">Graphs</button><button data-tab="stats">Statistics</button><button data-tab="test">Test</button></div>
+<main>
+
+<div class="tab" id="tab-pred">
+ <p class="big" id="nexttitle">Next draw prediction</p>
+ <div class="note">Predict: <select id="ahead"></select> &nbsp;·&nbsp; An estimate from past patterns. Draws are random, so it cannot raise your chance of winning.</div>
+ <h3>Predicted numbers <button id="nextgen" style="margin-left:8px">Regenerate</button></h3>
+ <div class="sets" id="nextsets"></div>
+ <div class="sum"><b>Expected sum:</b> <span id="nextsum"></span><br><b>Likely group shape:</b> <span id="nextgrp"></span></div>
+ <details><summary>Per-ball details</summary><div id="nextpos"></div></details>
+ <details><summary>Add a new draw result</summary>
+  <p class="note">After a draw is played, type its result here. The prediction then moves on to the next draw. (Or run the update script.)</p>
+  <div>Draw <input id="addno" type="number" style="width:80px"> Date <input id="addate" type="date"></div>
+  <div style="margin:8px 0">Numbers <input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"> Bonus <input id="addb" type="number" min="1" max="43" style="width:52px"></div>
+  <button class="p" id="addbtn">Add</button> <button id="rmbtn">Remove added draws</button> <span id="addmsg" class="note"></span>
+ </details>
+</div>
+
+<div class="tab" id="tab-check">
+ <h2>Check your numbers</h2>
+ <div>Draw <input id="chkno" type="number" style="width:90px"> <span id="chkinfo" class="note"></span></div>
+ <div style="margin:12px 0">Your 6 numbers
+ <input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"></div>
+ <button class="p" id="chkbtn">Check</button>
+ <button id="chkpred">What would the model have predicted?</button>
+ <div id="chkout" style="margin-top:14px"></div>
+ <p class="note"><b style="color:#2b8a3e">Green</b> = matches a winning number · <b style="color:#862e9c">purple</b> = matches the bonus. Prizes: 6 = 1st, 5+bonus = 2nd, 5 = 3rd, 4 = 4th, 3 = 5th.</p>
+</div>
+
+<div class="tab" id="tab-charts">
+ <h2>Winning numbers <select id="win"><option>20</option><option>30</option><option>50</option><option>100</option></select> draws</h2>
+ <div id="scatter"></div>
+ <h3>Forecast graph (next draw, for reference only)</h3>
+ <div id="nextchart"></div><div id="nextlegend" class="note"></div>
+ <h3>Sum of the 6 numbers</h3>
+ <div id="sumchart"></div><div id="sumtxt" class="note"></div>
+</div>
+
+<div class="tab" id="tab-stats">
+ <h2>Trend of each ball</h2><div id="trend"></div>
+ <h3>Hot and cold numbers</h3>
+ <div class="cols"><div class="hot"><b>Hot</b><br><div id="hot"></div></div><div class="cold"><b>Cold</b><br><div id="cold"></div></div></div>
+ <div class="cols">
+  <div><h3>Group shapes (1-10 / 11-20 / 21-30 / 31+)</h3><div id="groups"></div></div>
+  <div><h3>Odd / Even</h3><div id="oddeven"></div><h3>Low / High</h3><div id="lowhigh"></div></div>
+ </div>
+</div>
+
+<div class="tab" id="tab-test">
+ <h2>Does the method beat random?</h2>
+ <p class="note">Replays the last 300 draws using only earlier data, and compares the method with random picks.</p>
+ <button class="p" id="bt">Run test</button>
+ <div id="btout" style="margin-top:12px"></div>
+</div>
+</main>
+<script>
+const DATA=__DATA__;
+let EXTRA=[];try{EXTRA=JSON.parse(localStorage.getItem("loto6_extra")||"[]")}catch(e){}
+const D=DATA.concat(EXTRA.filter(e=>!DATA.some(r=>r.draw==e.draw))).sort((a,b)=>a.draw-b.draw);
+const N=43,PICK=6,COL=["#1a2fd0","#c0302b","#d4c84a","#4cc23e","#c58a35","#1a1a66"];
+const $=id=>document.getElementById(id);
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const pct=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(p*a.length))];
+function slope(y){const n=y.length,xm=(n-1)/2,ym=mean(y);let nu=0,de=0;y.forEach((v,i)=>{nu+=(i-xm)*(v-ym);de+=(i-xm)**2});return nu/(de||1)}
+const gsig=n=>[1,11,21,31].map(lo=>n.filter(x=>x>=lo&&(lo==31?x<=43:x<=lo+9)).length).join(",");
+if(!["localhost","127.0.0.1"].includes(location.hostname)){$("updbtn").hidden=true}
+$("updbtn").onclick=async()=>{const b=$("updbtn"),m=$("updmsg");
+ if(location.protocol=="file:"){m.textContent="Open via start_loto6.command to use this button";return}
+ b.disabled=true;m.textContent="Updating...";
+ try{const r=await(await fetch("/update",{method:"POST"})).json();m.textContent=r.log;if(r.ok)setTimeout(()=>location.reload(),1200)}
+ catch(e){m.textContent="Server not running - start start_loto6.command"}
+ b.disabled=false};
+$("meta").textContent=`${D.length} draws · #${D[0].draw} (${D[0].date}) – #${D.at(-1).draw} (${D.at(-1).date})`;
+
+function lineChart(series,labels,{ymin,ymax,step,W=1050,H=380,colors}){
+ const L=40,R=10,T=10,B=60,pw=W-L-R,ph=H-T-B,n=labels.length;
+ const X=i=>L+(n==1?pw/2:i*pw/(n-1)),Y=v=>T+ph-(v-ymin)/(ymax-ymin)*ph;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+ for(let v=ymin;v<=ymax;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ const every=Math.ceil(n/25);
+ labels.forEach((l,i)=>{ if(i%every==0)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T+ph}" stroke="#eee"/><text transform="translate(${X(i)+4},${T+ph+8}) rotate(90)">${l}</text>`});
+ series.forEach((ys,k)=>{
+  s+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="1.5" points="${ys.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;
+  if(n<=60)ys.forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${colors[k]}"><title>${labels[i]}: ${v}</title></circle>`)});
+ return s+"</svg>"}
+function legend(names,colors){return names.map((n,i)=>`<span style="margin-right:14px"><b style="color:${colors[i]}">●</b> ${n}</span>`).join("")}
+
+function bars(map,total){return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="bar"><span style="width:90px">${k}</span><i style="width:${v/total*400}px"></i>${(v/total*100).toFixed(1)}%</div>`).join("")}
+const cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{});
+
+function weights(h,win=50){
+ const rec=h.slice(-win),f={},last={};
+ rec.forEach(r=>r.numbers.forEach(x=>f[x]=(f[x]||0)+1));
+ h.forEach((r,i)=>r.numbers.forEach(x=>last[x]=i));
+ const w={};for(let x=1;x<=N;x++){const gap=h.length-1-(last[x]??0);w[x]=1+(f[x]||0)/(win*PICK/N)+Math.min(gap,30)/30}return w}
+function profile(h){
+ const sums=h.map(r=>r.numbers.reduce((a,b)=>a+b)),odd=cnt(h.map(r=>r.numbers.filter(x=>x%2).length)),g=cnt(h.map(r=>gsig(r.numbers)));
+ return{lo:pct(sums,.1),hi:pct(sums,.9),odd:new Set(Object.keys(odd).filter(k=>odd[k]/h.length>=.08).map(Number)),grp:new Set(Object.keys(g).filter(k=>g[k]/h.length>=.01))}}
+function pick(w,rng){const pool=[];for(let x=1;x<=N;x++)pool.push(x);const tot=Object.values(w).reduce((a,b)=>a+b);let r=rng()*tot;for(const x of pool){r-=w[x];if(r<=0)return x}return N}
+function sample(k,rng){const a=[...Array(N)].map((_,i)=>i+1);for(let i=N-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k).sort((x,y)=>x-y)}
+function makeSet(p,w,rng){
+ for(let t=0;t<5000;t++){const s=new Set();while(s.size<PICK)s.add(pick(w,rng));const a=[...s].sort((x,y)=>x-y),sm=a.reduce((x,y)=>x+y);
+  if(sm<p.lo||sm>p.hi||!p.odd.has(a.filter(x=>x%2).length)||!p.grp.has(gsig(a)))continue;return a}
+ return sample(PICK,rng)}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function render(){
+ const win=+$("win").value,rec=D.slice(-win),labels=rec.map(r=>"Draw "+r.draw);
+ const names=[1,2,3,4,5,6].map(i=>"Ball "+i);
+ const ser=names.map((_,b)=>rec.map(r=>r.numbers[b]));
+ $("scatter").innerHTML=lineChart(ser,labels,{ymin:1,ymax:43,step:2,colors:COL})+legend(names,COL);
+ $("trend").innerHTML="<table><tr><th>Ball</th><th>Last</th><th>Avg</th><th>Slope / draw</th><th>Trend</th></tr>"+ser.map((y,b)=>{const s=slope(y),t=s>.15?["UP","up"]:s<-.15?["DOWN","down"]:["flat","flat"];return`<tr><td style="color:${COL[b]}"><b>Ball ${b+1}</b></td><td>${y.at(-1)}</td><td>${mean(y).toFixed(1)}</td><td>${s>=0?"+":""}${s.toFixed(2)}</td><td class="${t[1]}">${t[0]}</td></tr>`}).join("")+"</table>";
+ const sums=rec.map(r=>r.numbers.reduce((a,b)=>a+b)),all=D.map(r=>r.numbers.reduce((a,b)=>a+b));
+ $("sumchart").innerHTML=lineChart([sums],labels,{ymin:40,ymax:230,step:20,H:280,colors:["#4c6ef5"]})+
+  `<div style="text-align:center">Sum (line) · all-time mean ${mean(all).toFixed(1)}, 10–90% range ${pct(all,.1)}–${pct(all,.9)}</div>`;
+ $("sumtxt").innerHTML=`Window mean sum <b>${mean(sums).toFixed(1)}</b> (avg number ${(mean(sums)/6).toFixed(1)}), slope ${slope(sums).toFixed(2)}/draw, last draw ${sums.at(-1)}.`;
+ $("groups").innerHTML=bars(cnt(D.map(r=>gsig(r.numbers).replaceAll(","," / "))),D.length);
+ $("oddeven").innerHTML=bars(cnt(D.map(r=>{const o=r.numbers.filter(x=>x%2).length;return o+" odd / "+(6-o)+" even"})),D.length);
+ $("lowhigh").innerHTML=bars(cnt(D.map(r=>{const l=r.numbers.filter(x=>x<=21).length;return l+" low / "+(6-l)+" high"})),D.length);
+ const w=weights(D),ks=Object.keys(w).map(Number).sort((a,b)=>w[b]-w[a]);
+ $("hot").innerHTML=ks.slice(0,10).map(x=>`<span class="ball">${x}</span>`).join("");
+ $("cold").innerHTML=ks.slice(-10).reverse().map(x=>`<span class="ball">${x}</span>`).join("");
+}
+$("win").onchange=render;render();
+
+
+$("bt").onclick=()=>{$("btout").textContent="Running…";setTimeout(()=>{
+ const rng=mulberry(1),start=Math.max(300,D.length-300),per=5;let ms=0,mr=0,s3=0,r3=0,t=0;
+ for(let i=start;i<D.length;i++){const h=D.slice(0,i),tr=new Set(D[i].numbers),p=profile(h),w=weights(h);
+  for(let k=0;k<per;k++){const a=makeSet(p,w,rng).filter(x=>tr.has(x)).length,b=sample(PICK,rng).filter(x=>tr.has(x)).length;ms+=a;mr+=b;s3+=a>=3;r3+=b>=3;t++}}
+ $("btout").innerHTML=`<table><tr><th></th><th>Avg matches</th><th>≥3 matches</th></tr><tr><td>Strategy</td><td>${(ms/t).toFixed(3)}</td><td>${(s3/t*100).toFixed(2)}%</td></tr><tr><td>Random</td><td>${(mr/t).toFixed(3)}</td><td>${(r3/t*100).toFixed(2)}%</td></tr></table>${t} tickets. Theoretical random avg = ${(36/43).toFixed(3)}. Differences are noise.`},30)};
+
+function nextDate(k=1){const d=new Date(D.at(-1).date+"T00:00:00Z");for(let i=0;i<k;i++){do{d.setUTCDate(d.getUTCDate()+1)}while(d.getUTCDay()!=1&&d.getUTCDay()!=4)}return d.toISOString().slice(0,10)}
+function predictNext(rnd){
+ const k=+$("ahead").value||1,nd=D.at(-1).draw+k;$("nexttitle").textContent=`${k==1?"Next draw":"Draw +"+k} prediction — Draw ${nd} (${nextDate(k)})`;
+ const rec=D.slice(-20),n=rec.length;const P=[];let h="<table><tr><th>Ball</th><th>Last</th><th>Trend</th><th>Predicted value</th><th>Likely range</th></tr>";
+ for(let b=0;b<6;b++){const y=rec.map(r=>r.numbers[b]),m=mean(y),s=slope(y),pv=Math.round(m+(0.5/k)*s*(n/2+k-1)),sd=Math.sqrt(mean(y.map(v=>(v-m)**2))),lo=Math.max(1,Math.round(pv-sd)),hi=Math.min(43,Math.round(pv+sd));P.push({y,pv,lo,hi});
+  h+=`<tr><td style="color:${COL[b]}"><b>Ball ${b+1}</b></td><td>${y.at(-1)}</td><td class="${s>.15?"up":s<-.15?"down":"flat"}">${s>.15?"UP":s<-.15?"DOWN":"flat"}</td><td><span class="ball">${pv}</span></td><td>${lo} – ${hi}</td></tr>`}
+ $("nextpos").innerHTML=h+"</table>";drawPred(P,rec.map(r=>"Draw "+r.draw).concat(["NEXT (guess)"]));
+ const all=D.map(r=>r.numbers.reduce((a,b)=>a+b)),rs=D.slice(-20).map(r=>r.numbers.reduce((a,b)=>a+b)),exp=Math.round(0.5*mean(all)+0.5*mean(rs));
+ $("nextsum").textContent=`~${exp} (typical ${pct(all,.1)}–${pct(all,.9)}), avg ≈ ${(exp/6).toFixed(1)}`;
+ const g=cnt(D.map(r=>gsig(r.numbers))),top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
+ $("nextgrp").textContent=top[0].replaceAll(","," / ")+` (${(top[1]/D.length*100).toFixed(1)}% of past draws)`;
+ const p=profile(D),w=weights(D),sets=[];let seed=nd*7919+rnd;const rng=mulberry(seed);
+ while(sets.length<5){const s=makeSet(p,w,rng);if(!sets.some(x=>x.join()==s.join()))sets.push(s)}
+ $("nextsets").innerHTML=sets.map((s,i)=>`<div>${i+1}. ${s.map(x=>`<span class="ball">${x}</span>`).join("")} sum ${s.reduce((a,b)=>a+b)}</div>`).join("")}
+
+function drawPred(P,labels){
+ const W=1050,H=380,L=40,R=10,T=10,B=60,pw=W-L-R,ph=H-T-B,n=labels.length,ymin=1,ymax=43;
+ const X=i=>L+i*pw/(n-1),Y=v=>T+ph-(v-ymin)/(ymax-ymin)*ph;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+ s+=`<rect x="${X(n-1)-pw/(n-1)/2}" y="${T}" width="${pw/(n-1)}" height="${ph}" fill="#fff3bf" opacity=".7"/>`;
+ for(let v=1;v<=43;v+=2)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ labels.forEach((l,i)=>s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T+ph}" stroke="#eee"/><text transform="translate(${X(i)+4},${T+ph+8}) rotate(90)" ${i==n-1?'style="font-weight:700;fill:#c92a2a"':''}>${l}</text>`);
+ P.forEach((p,k)=>{const c=COL[k],last=n-2;
+  s+=`<polyline fill="none" stroke="${c}" stroke-width="1.5" points="${p.y.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;
+  p.y.forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${c}"><title>${labels[i]}: ${v}</title></circle>`);
+  s+=`<line x1="${X(last)}" y1="${Y(p.y[last])}" x2="${X(n-1)}" y2="${Y(p.pv)}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<line x1="${X(n-1)}" x2="${X(n-1)}" y1="${Y(p.hi)}" y2="${Y(p.lo)}" stroke="${c}" stroke-width="9" opacity=".25" stroke-linecap="round"/>`;
+  s+=`<circle cx="${X(n-1)}" cy="${Y(p.pv)}" r="8" fill="#fff" stroke="${c}" stroke-width="3"><title>Ball ${k+1} predicted ${p.pv} (range ${p.lo}-${p.hi})</title></circle><text x="${X(n-1)}" y="${Y(p.pv)+4}" text-anchor="middle" style="font-weight:700;fill:#000;font-size:10px">${p.pv}</text>`});
+ $("nextchart").innerHTML=s+"</svg>";
+ $("nextlegend").innerHTML=legend([1,2,3,4,5,6].map(i=>"Ball "+i),COL)+'<span style="color:#666">· solid = actual · dashed = forecast · hollow circle = predicted number · faint bar = likely range</span>';
+}
+{const last=D.at(-1).draw;$("ahead").innerHTML=[1,2,3,4].map(k=>`<option value="${k}">${k==1?"Next draw":"+"+k+" draws ahead"} — Draw ${last+k} (${nextDate(k)})</option>`).join("");
+$("ahead").onchange=()=>predictNext(0);
+$("addno").value=last+1;$("addate").value=nextDate(1);
+$("addbtn").onclick=()=>{const nums=[...document.querySelectorAll(".addn")].map(e=>+e.value),b=+$("addb").value,no=+$("addno").value,msg=$("addmsg");
+ if(nums.some(x=>!(x>=1&&x<=43))||new Set(nums).size!=6||!(b>=1&&b<=43)||nums.includes(b)){msg.textContent="Enter 6 different numbers (1-43) and a different bonus.";return}
+ if(no!=last+1){msg.textContent="Draw number must be "+(last+1)+" (the next one).";return}
+ EXTRA.push({draw:no,date:$("addate").value,numbers:nums.sort((x,y)=>x-y),bonus:b});localStorage.setItem("loto6_extra",JSON.stringify(EXTRA));location.reload()};
+$("rmbtn").onclick=()=>{localStorage.removeItem("loto6_extra");location.reload()};
+if(EXTRA.length)$("addmsg").textContent=EXTRA.length+" draw(s) added by you.";}
+let rn=0;$("nextgen").onclick=()=>predictNext(++rn);predictNext(0);
+
+{const byDraw=n=>D.find(r=>r.draw==n),last=D.at(-1);
+ $("chkno").value=last.draw;$("chkinfo").textContent=`(latest in data: ${last.draw}, ${last.date})`;
+ const actual=r=>`<div style="margin:6px 0"><b>Draw ${r.draw} (${r.date}):</b> `+r.numbers.map(x=>`<span class="ball">${x}</span>`).join("")+` bonus <span class="ball" style="background:#862e9c">${r.bonus}</span></div>`;
+ const line=(nums,r)=>{const m=nums.filter(x=>r.numbers.includes(x)).length,b=nums.includes(r.bonus);
+  const tier=m==6?"1st prize":m==5&&b?"2nd prize":m==5?"3rd prize":m==4?"4th prize":m==3?"5th prize":"No prize";
+  return `<div>${nums.map(n=>`<span class="ball" style="background:${r.numbers.includes(n)?"#2b8a3e":n==r.bonus?"#862e9c":"#868e96"}">${n}</span>`).join("")} → ${m} match${b?" + bonus":""} · <b>${tier}</b></div>`};
+ const get=()=>{const r=byDraw(+$("chkno").value);if(!r)$("chkout").innerHTML="Draw not in the data yet. Run the update script or add it with \"Add a new draw result\".";return r};
+ $("chkbtn").onclick=()=>{const r=get();if(!r)return;const nums=[...document.querySelectorAll(".chkn")].map(e=>+e.value);
+  if(nums.some(x=>!(x>=1&&x<=43))||new Set(nums).size!=6){$("chkout").textContent="Enter 6 different numbers (1-43).";return}
+  $("chkout").innerHTML=actual(r)+line(nums.sort((a,b)=>a-b),r)};
+ $("chkpred").onclick=()=>{const r=get();if(!r)return;const hist=D.filter(x=>x.draw<r.draw);
+  if(hist.length<300){$("chkout").textContent="Not enough earlier draws to predict this one.";return}
+  const p=profile(hist),w=weights(hist),rng=mulberry(r.draw*7919),sets=[];
+  while(sets.length<5){const s=makeSet(p,w,rng);if(!sets.some(x=>x.join()==s.join()))sets.push(s)}
+  $("chkout").innerHTML=actual(r)+"<div>Model's 5 sets, using only data before this draw:</div>"+sets.map(s=>line(s,r)).join("")}}
+
+{const show=n=>{document.querySelectorAll(".tab").forEach(e=>e.style.display=e.id=="tab-"+n?"block":"none");document.querySelectorAll(".tabs button").forEach(e=>e.classList.toggle("on",e.dataset.tab==n))};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.tab));show("pred")}
+</script></body></html>
