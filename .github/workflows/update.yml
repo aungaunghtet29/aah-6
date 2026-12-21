@@ -1,7 +1,8 @@
 name: Update Loto 6 data
 on:
   schedule:
-    - cron: "30 11 * * 1,4,5,2"   # after Mon/Thu draws (UTC), plus next-day retry
+    - cron: "30 11,13 * * 1,4"   # Mon/Thu 20:30 and 22:30 JST (after the draw)
+    - cron: "0 0 * * 2,5"        # Tue/Fri 09:00 JST (catch-up)
   workflow_dispatch:
 permissions:
   contents: write
