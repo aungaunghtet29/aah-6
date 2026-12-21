@@ -15,6 +15,7 @@ header small{color:var(--mute);font-size:13px;display:block}
 .tabs button{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:13px 14px;margin-bottom:-1px;font-size:14.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.tabs svg,.tabs .sm{display:none}
 main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
 .tab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
 h2{margin:0 0 14px;font-size:19px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
@@ -57,7 +58,14 @@ select{padding-right:8px;max-width:100%;min-width:0}
 body{font-size:15px}
 header{padding:14px 16px}header h1{font-size:18px}
 .upd{width:100%;justify-content:space-between}
-.tabs{padding:0 6px}.tabs button{padding:12px 11px;font-size:14px}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0 0 env(safe-area-inset-bottom);overflow:visible}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;padding:6px 0 4px;margin:0;border:0;border-radius:0;font-size:11px;font-weight:500;background:none;color:var(--mute);-webkit-tap-highlight-color:transparent}
+.tabs button:hover{background:none}
+.tabs svg{display:block;width:24px;height:24px}
+.tabs .lg{display:none}.tabs .sm{display:block;line-height:1}
+.tabs button.on{color:var(--ink);font-weight:600;border-bottom:0}
+.tabs button.on svg{stroke-width:2.3}
 main{padding:12px 10px 36px}.tab{padding:16px 14px;border-radius:12px}
 button,select,input{height:42px;font-size:16px}
 h3 button{height:32px;font-size:13px}
@@ -67,13 +75,13 @@ input[type=number]{width:46px;padding:0}
 .sets small{flex-basis:100%;margin:4px 0 0}
 .bar span{width:76px;font-size:13px}.cols{gap:6px}.cols>div{min-width:100%}
 table{display:block;overflow-x:auto;white-space:nowrap}
-svg{min-width:680px}svg text{font-size:14px}
+#scatter svg,#sumchart svg,#nextchart svg{min-width:680px}svg text{font-size:14px}
 }
 </style></head><body>
 <header><div><h1>Loto 6</h1><small id="meta"></small></div><div class="upd"><span id="updmsg"></span><button id="updbtn">Update data</button></div></header>
-<div class="tabs">
-<button data-tab="pred">Prediction</button><button data-tab="check">Check numbers</button>
-<button data-tab="charts">Graphs</button><button data-tab="stats">Statistics</button><button data-tab="test">Test</button></div>
+<nav class="tabs">
+<button data-tab="pred"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg><span class="lg">Prediction</span><span class="sm">Predict</span></button><button data-tab="check"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span class="lg">Check numbers</span><span class="sm">Check</span></button><button data-tab="charts"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><span class="lg">Graphs</span><span class="sm">Graphs</span></button><button data-tab="stats"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-9M12 20V4M18 20v-6"/></svg><span class="lg">Statistics</span><span class="sm">Stats</span></button><button data-tab="test"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/></svg><span class="lg">Test</span><span class="sm">Test</span></button>
+</nav>
 <main>
 
 <div class="tab" id="tab-pred">
@@ -290,6 +298,6 @@ let rn=0;$("nextgen").onclick=()=>predictNext(++rn);predictNext(0);
   while(sets.length<5){const s=makeSet(p,w,rng);if(!sets.some(x=>x.join()==s.join()))sets.push(s)}
   $("chkout").innerHTML=actual(r)+"<div>Model's 5 sets, using only data before this draw:</div>"+sets.map(s=>line(s,r)).join("")}}
 
-{const show=n=>{document.querySelectorAll(".tab").forEach(e=>e.style.display=e.id=="tab-"+n?"block":"none");document.querySelectorAll(".tabs button").forEach(e=>e.classList.toggle("on",e.dataset.tab==n))};
+{const show=n=>{document.querySelectorAll(".tab").forEach(e=>e.style.display=e.id=="tab-"+n?"block":"none");document.querySelectorAll(".tabs button").forEach(e=>e.classList.toggle("on",e.dataset.tab==n));window.scrollTo(0,0)};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.tab));show("pred")}
 </script></body></html>
