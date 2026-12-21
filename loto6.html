@@ -2,47 +2,75 @@
 <html lang="en"><head><meta charset="utf-8"><title>Loto 6 Analysis</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
+:root{--bg:#f7f6f3;--card:#fff;--line:#e7e5df;--ink:#1d2230;--mute:#6b6f7a;--acc:#2f45c5;--accbg:#eef0fb}
 *{box-sizing:border-box}
-body{font:15px/1.5 -apple-system,"Segoe UI",sans-serif;margin:0;background:#f1f3f5;color:#212529}
-header{background:#1b2a49;color:#fff;padding:16px 20px}
-header h1{margin:0;font-size:22px}header small{opacity:.75}
-.tabs{display:flex;gap:4px;max-width:900px;margin:14px auto 0;padding:0 12px;flex-wrap:wrap}
-.tabs button{flex:1;min-width:110px;padding:10px;border:0;border-radius:8px 8px 0 0;background:#dee2e6;font-size:15px;cursor:pointer}
-.tabs button.on{background:#fff;font-weight:700;color:#1b2a49}
-main{max-width:900px;margin:0 auto;padding:0 12px 30px}
-.tab{background:#fff;border-radius:0 0 10px 10px;padding:20px;box-shadow:0 1px 4px #0002}
-h2{margin:0 0 10px;font-size:18px}h3{margin:20px 0 8px;font-size:15px;color:#495057}
-table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}
-.up{color:#0a8a3a;font-weight:600}.down{color:#c22;font-weight:600}.flat{color:#888}
-.ball{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;background:#1b2a49;color:#fff;text-align:center;margin:2px;font-weight:600}
-.hot .ball{background:#d9480f}.cold .ball{background:#1971c2}
-button,select,input{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #adb5bd;background:#fff}
-button{cursor:pointer}button.p{background:#1b2a49;color:#fff;border-color:#1b2a49}
-input[type=number]{padding:6px;text-align:center}
-.note{color:#868e96;font-size:13px;margin:6px 0}
-.sets>div{padding:8px 0;border-bottom:1px solid #f1f3f5}.sets .ball{width:42px;height:42px;line-height:42px;font-size:17px}
-.sets small{color:#868e96;margin-left:8px}
-.big{font-size:22px;font-weight:700;margin:0 0 4px}
-.sum{background:#f8f9fa;border-radius:8px;padding:10px 14px;margin:12px 0}
-details{margin:14px 0;border:1px solid #e9ecef;border-radius:8px;padding:8px 12px}summary{cursor:pointer;font-weight:600}
-.bar{display:flex;align-items:center;gap:6px;margin:3px 0}.bar span{width:130px}.bar i{display:block;height:12px;background:#4c6ef5;border-radius:2px}
-.cols{display:flex;gap:24px;flex-wrap:wrap}.cols>div{flex:1;min-width:260px}
-svg text{font-size:11px;fill:#555}
-#scatter,#sumchart,#nextchart{overflow-x:auto}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:18px max(16px,calc((100% - 880px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em}
+header small{color:var(--mute);font-size:13px;display:block}
+.upd{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 max(10px,calc((100% - 880px)/2));overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:13px 14px;margin-bottom:-1px;font-size:14.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+h2{margin:0 0 14px;font-size:19px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+h3{margin:28px 0 10px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h3 button{text-transform:none;letter-spacing:0;font-size:13px;padding:4px 10px}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+td,th{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);text-align:left}
+tr:last-child td{border-bottom:0}
+.up{color:#177a3c;font-weight:600}.down{color:#b83232;font-weight:600}.flat{color:var(--mute)}
+.ball{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;margin:2px 3px 2px 0;font-weight:600;font-size:14px;line-height:1}
+.hot .ball{background:#fdece3;color:#b0400f}.cold .ball{background:#e6eefb;color:#1d5aa8}
+button,select,input{font:inherit;color:var(--ink);padding:0 12px;height:38px;border-radius:9px;border:1px solid #d6d4cc;background:var(--card)}
+button{cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{background:#f4f3ef}
+button.p{background:var(--ink);color:#fff;border-color:var(--ink)}button.p:hover{background:#2c3345}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=number]{text-align:center;padding:0 4px;width:56px}
+#addno,#chkno{width:88px}
+.note{color:var(--mute);font-size:13.5px;margin:8px 0}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:10px 0}
+.row>select{max-width:100%}.row>label{color:var(--mute);font-size:13.5px;margin-right:2px}
+.sets>div{padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.sets .ball{margin:0}
+.sets>div:last-child{border-bottom:0}.sets .ball{width:42px;height:42px;font-size:16px}
+.sets small{color:var(--mute);margin-left:10px}
+.big{font-size:21px;font-weight:650;letter-spacing:-.01em;margin:0 0 6px}
+.sum{background:var(--bg);border-radius:10px;padding:12px 16px;margin:18px 0}
+details{margin:0;border-top:1px solid var(--line);padding:12px 0}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:14.5px}details[open] summary{margin-bottom:10px}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}.bar span{width:110px;flex:none}.bar i{display:block;height:8px;background:var(--acc);border-radius:4px;opacity:.85;max-width:100%}
+.cols{display:flex;gap:28px;flex-wrap:wrap}.cols>div{flex:1;min-width:260px}
+svg text{font-size:13px;fill:var(--mute)}
+#scatter,#sumchart,#nextchart,#nextpos,#trend{overflow-x:auto}
+select{padding-right:8px;max-width:100%;min-width:0}
+.tab button{margin:3px 6px 3px 0}
+.row select{flex:0 1 auto}
 @media(max-width:640px){
-body{font-size:14px}header{padding:12px}header h1{font-size:19px}
-header small{display:block;margin:2px 0}header #updbtn{margin:6px 0 0!important}
-.tabs{padding:0 6px;gap:3px}.tabs button{flex:1 1 30%;min-width:0;padding:9px 4px;font-size:13px;border-radius:8px}
-main{padding:0 6px 20px}.tab{padding:12px;border-radius:10px}
+body{font-size:15px}
+header{padding:14px 16px}header h1{font-size:18px}
+.upd{width:100%;justify-content:space-between}
+.tabs{padding:0 6px}.tabs button{padding:12px 11px;font-size:14px}
+main{padding:12px 10px 36px}.tab{padding:16px 14px;border-radius:12px}
+button,select,input{height:42px;font-size:16px}
+h3 button{height:32px;font-size:13px}
+input[type=number]{width:46px;padding:0}
+#addno,#chkno{width:84px}
+.ball{width:32px;height:32px;font-size:13px}.sets .ball{width:38px;height:38px;font-size:15px}
+.sets small{flex-basis:100%;margin:4px 0 0}
+.bar span{width:76px;font-size:13px}.cols{gap:6px}.cols>div{min-width:100%}
 table{display:block;overflow-x:auto;white-space:nowrap}
-.ball{width:30px;height:30px;line-height:30px;font-size:13px}.sets .ball{width:36px;height:36px;line-height:36px;font-size:15px}
-.sets small{display:block;margin:4px 0 0}
-.bar span{width:80px;font-size:12px}.cols{gap:12px}.cols>div{min-width:0;flex-basis:100%}
-button,select,input{padding:8px 10px}.big{font-size:19px}
-details{padding:6px 8px}svg text{font-size:12px}svg{min-width:900px}
+svg{min-width:680px}svg text{font-size:14px}
 }
 </style></head><body>
-<header><h1>Loto 6</h1><small id="meta"></small> <button id="updbtn" style="margin-left:10px">Update data</button> <small id="updmsg"></small></header>
+<header><div><h1>Loto 6</h1><small id="meta"></small></div><div class="upd"><span id="updmsg"></span><button id="updbtn">Update data</button></div></header>
 <div class="tabs">
 <button data-tab="pred">Prediction</button><button data-tab="check">Check numbers</button>
 <button data-tab="charts">Graphs</button><button data-tab="stats">Statistics</button><button data-tab="test">Test</button></div>
@@ -50,24 +78,25 @@ details{padding:6px 8px}svg text{font-size:12px}svg{min-width:900px}
 
 <div class="tab" id="tab-pred">
  <p class="big" id="nexttitle">Next draw prediction</p>
- <div class="note">Predict: <select id="ahead"></select> &nbsp;·&nbsp; An estimate from past patterns. Draws are random, so it cannot raise your chance of winning.</div>
- <h3>Predicted numbers <button id="nextgen" style="margin-left:8px">Regenerate</button></h3>
+ <div class="row"><label>Predict</label><select id="ahead"></select></div>
+ <p class="note">An estimate from past patterns. Draws are random, so it cannot raise your chance of winning.</p>
+ <h3>Predicted numbers <button id="nextgen">Regenerate</button></h3>
  <div class="sets" id="nextsets"></div>
  <div class="sum"><b>Expected sum:</b> <span id="nextsum"></span><br><b>Likely group shape:</b> <span id="nextgrp"></span></div>
  <details><summary>Per-ball details</summary><div id="nextpos"></div></details>
  <details><summary>Add a new draw result</summary>
   <p class="note">After a draw is played, type its result here. The prediction then moves on to the next draw. (Or run the update script.)</p>
-  <div>Draw <input id="addno" type="number" style="width:80px"> Date <input id="addate" type="date"></div>
-  <div style="margin:8px 0">Numbers <input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"><input class="addn" type="number" min="1" max="43" style="width:52px"> Bonus <input id="addb" type="number" min="1" max="43" style="width:52px"></div>
+  <div class="row"><label>Draw</label><input id="addno" type="number"><label>Date</label><input id="addate" type="date"></div>
+  <div class="row"><label>Numbers</label><input class="addn" type="number" min="1" max="43"><input class="addn" type="number" min="1" max="43"><input class="addn" type="number" min="1" max="43"><input class="addn" type="number" min="1" max="43"><input class="addn" type="number" min="1" max="43"><input class="addn" type="number" min="1" max="43"> Bonus <input id="addb" type="number" min="1" max="43"></div>
   <button class="p" id="addbtn">Add</button> <button id="rmbtn">Remove added draws</button> <span id="addmsg" class="note"></span>
  </details>
 </div>
 
 <div class="tab" id="tab-check">
  <h2>Check your numbers</h2>
- <div>Draw <input id="chkno" type="number" style="width:90px"> <span id="chkinfo" class="note"></span></div>
- <div style="margin:12px 0">Your 6 numbers
- <input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"><input class="chkn" type="number" min="1" max="43" style="width:52px"></div>
+ <div class="row"><label>Draw</label><input id="chkno" type="number"> <span id="chkinfo" class="note"></span></div>
+ <div class="row"><label>Your 6 numbers</label>
+ <input class="chkn" type="number" min="1" max="43"><input class="chkn" type="number" min="1" max="43"><input class="chkn" type="number" min="1" max="43"><input class="chkn" type="number" min="1" max="43"><input class="chkn" type="number" min="1" max="43"><input class="chkn" type="number" min="1" max="43"></div>
  <button class="p" id="chkbtn">Check</button>
  <button id="chkpred">What would the model have predicted?</button>
  <div id="chkout" style="margin-top:14px"></div>
@@ -156,9 +185,9 @@ function lineChart(series,labels,{ymin,ymax,step,W=1050,H=405,colors}){
   s+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="1.5" points="${ys.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;
   if(n<=60)ys.forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${colors[k]}"><title>${labels[i]}: ${v}</title></circle>`)});
  return s+"</svg>"}
-function legend(names,colors){return names.map((n,i)=>`<span style="margin-right:14px"><b style="color:${colors[i]}">●</b> ${n}</span>`).join("")}
+function legend(names,colors){return names.map((n,i)=>`<span style="margin-right:14px;display:inline-block"><b style="color:${colors[i]}">●</b> ${n}</span>`).join("")}
 
-function bars(map,total){return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="bar"><span style="width:90px">${k}</span><i style="width:${v/total*400}px"></i>${(v/total*100).toFixed(1)}%</div>`).join("")}
+function bars(map,total){return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${v/total*400}px"></i>${(v/total*100).toFixed(1)}%</div>`).join("")}
 const cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{});
 
 function weights(h,win=50){
